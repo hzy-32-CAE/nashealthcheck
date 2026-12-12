@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>存储与备份健康体检</title>
+<link rel="stylesheet" href="./styles.css?v=1.0.0">
+</head>
+<body>
+<h1>存储与备份健康体检</h1>
+<p>只读扫描你授权的共享文件夹，生成空间占用、重复文件与备份新鲜度报告。
+不会删除、移动或修改任何文件；报告只保存在本机。</p>
+<p id="error" role="alert" hidden></p>
+<label>共享文件夹路径（每行一个）<br>
+<textarea id="roots" required placeholder="/Volume1/共享文件夹"></textarea></label>
+<p><label><input type="checkbox" id="privacy" checked>
+隐私模式（隐藏文件名与目录名）</label></p>
+<button id="scan" type="button">开始只读体检</button>
+<button id="last" type="button">查看上次报告</button>
+<div id="report"></div>
+<script src="./app.js?v=1.0.0"></script>
+</body>
+</html>

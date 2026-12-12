@@ -1,0 +1,11 @@
+#!/bin/bash
+set -e
+case "$1" in
+  remove|upgrade|deconfigure)
+    if [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
+      systemctl stop nashealthcheck.service >/dev/null 2>&1 || true
+      systemctl disable nashealthcheck.service >/dev/null 2>&1 || true
+    fi
+    ;;
+esac
+exit 0

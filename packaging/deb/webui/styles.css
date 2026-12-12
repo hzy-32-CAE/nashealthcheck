@@ -1,0 +1,5 @@
+body{font-family:system-ui,sans-serif;max-width:44rem;margin:2rem auto;padding:0 1rem;line-height:1.6}
+textarea{width:100%;min-height:7rem}
+button{padding:.5rem 1.2rem;margin-right:.5rem}
+#error{color:#b00020}
+#report{margin-top:1.5rem}

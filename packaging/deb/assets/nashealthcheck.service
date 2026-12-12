@@ -1,0 +1,36 @@
+[Unit]
+Description=Storage and Backup Health Check (read-only, local)
+After=network.target
+StartLimitBurst=5
+StartLimitIntervalSec=60
+
+[Service]
+Type=simple
+User=nashealthcheck
+Group=nashealthcheck
+WorkingDirectory=/usr/local/nashealthcheck
+ExecStart=/usr/local/nashealthcheck/bin/nashealthcheck
+EnvironmentFile=/usr/local/nashealthcheck/nashealthcheck.env
+TimeoutStartSec=30
+TimeoutStopSec=10
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictRealtime=true
+MemoryDenyWriteExecute=true
+LockPersonality=true
+RestrictSUIDSGID=true
+RemoveIPC=true
+SystemCallArchitectures=native
+ReadWritePaths=/usr/local/nashealthcheck/data /usr/local/nashealthcheck/logs /var/api
+MemoryMax=256M
+CPUQuota=50%
+LimitNOFILE=65536
+LimitNPROC=128
+
+[Install]
+WantedBy=multi-user.target

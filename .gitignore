@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+dist/
+build/
+*.deb
+*.sha256
+health-report.md
+health-report.html
+health-state.json
+last-report.html
+state.json
+.DS_Store

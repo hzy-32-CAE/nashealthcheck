@@ -1,0 +1,22 @@
+#!/bin/bash
+# remove: keep reports/state so reinstall/upgrade loses nothing.
+# purge: delete only app-owned runtime data under the app directory
+# and the app socket. Shared folders and user files are never
+# touched. The dedicated user is owned by the platform and is not
+# deleted here.
+set -e
+APP_ROOT="${NASHEALTHCHECK_ROOT:-/usr/local/nashealthcheck}"
+case "$1" in
+  purge)
+    case "$APP_ROOT" in
+      */nashealthcheck)
+        rm -rf "$APP_ROOT/data" "$APP_ROOT/logs" "$APP_ROOT/config"
+        ;;
+    esac
+    rm -f /var/api/nashealthcheck.sock
+    if [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
+      systemctl daemon-reload >/dev/null 2>&1 || true
+    fi
+    ;;
+esac
+exit 0
