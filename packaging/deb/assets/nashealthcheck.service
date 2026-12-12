@@ -25,6 +25,13 @@ MemoryDenyWriteExecute=true
 LockPersonality=true
 RestrictSUIDSGID=true
 RemoveIPC=true
+# Outbound network lockdown: the backend only serves the platform proxy
+# over the filesystem Unix socket /var/api/nashealthcheck.sock, so a
+# private network namespace, IP deny-all and AF_UNIX-only address
+# families do not affect the proxy channel.
+PrivateNetwork=true
+IPAddressDeny=any
+RestrictAddressFamilies=AF_UNIX
 SystemCallArchitectures=native
 ReadWritePaths=/usr/local/nashealthcheck/data /usr/local/nashealthcheck/logs /var/api
 MemoryMax=256M

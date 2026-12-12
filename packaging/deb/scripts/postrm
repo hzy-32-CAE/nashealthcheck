@@ -9,8 +9,11 @@ APP_ROOT="${NASHEALTHCHECK_ROOT:-/usr/local/nashealthcheck}"
 case "$1" in
   purge)
     case "$APP_ROOT" in
-      */nashealthcheck)
+      *..*) ;;  # never act on a path containing traversal
+      /usr/local/nashealthcheck|*/nashealthcheck)
         rm -rf "$APP_ROOT/data" "$APP_ROOT/logs" "$APP_ROOT/config"
+        # Static frontend extracted from webui.bz2 by postinst.
+        rm -f "$APP_ROOT/index.html" "$APP_ROOT/app.js" "$APP_ROOT/styles.css"
         ;;
     esac
     rm -f /var/api/nashealthcheck.sock

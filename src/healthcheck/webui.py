@@ -8,12 +8,10 @@ Per the official TOS 7 Deb specification (guide ch. 8.3.1/8.9/8.10):
   (TMSESSNAME + X-Csrf-Token) and the X-Csrf-Token header with a
   matching value; anything else is unauthenticated (401). There is
   no Cookie-only fallback.
-- No listening TCP port in production, no outbound requests, no
-  telemetry. Scanning is read-only; reports/state are written 0600
-  under the app data directory.
-
-For local development/tests, set NASHEALTHCHECK_PORT to serve the
-same handler on 127.0.0.1 instead of the socket (auth still applies).
+- No listening TCP port, no outbound requests, no telemetry.
+  Scanning is read-only; reports/state are written 0600 under the
+  app data directory. There is deliberately no TCP fallback: the
+  Unix socket behind the platform proxy is the only entry point.
 """
 from __future__ import annotations
 
@@ -23,7 +21,7 @@ import os
 import socket
 import socketserver
 import threading
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -73,14 +71,20 @@ def validate_roots(raw: str) -> list[str]:
         path = Path(value)
         if not path.is_absolute():
             raise ValueError("扫描目录必须填写绝对路径。")
-        resolved = str(path)
+        if path.is_symlink():
+            raise ValueError("扫描目录不存在，或是符号链接。")
+        # Resolve ".." and parent symlinks BEFORE the system-directory
+        # check so /mnt/../etc or a symlinked parent cannot smuggle a
+        # system directory past the denylist.
+        resolved_path = path.resolve()
+        resolved = str(resolved_path)
         if resolved in FORBIDDEN_ROOTS or any(
             resolved == root or resolved.startswith(root + "/")
             for root in FORBIDDEN_ROOTS
             if root != "/"
         ):
             raise ValueError("不能扫描系统目录，请选择共享文件夹。")
-        if path.is_symlink() or not path.is_dir():
+        if not resolved_path.is_dir():
             raise ValueError("扫描目录不存在，或是符号链接。")
         roots.append(resolved)
     if not roots:
@@ -162,10 +166,8 @@ class Handler(BaseHTTPRequestHandler):
                          "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Csrf-Token, Cookie")
-        self.send_header("Access-Control-Allow-Credentials", "true")
+        # No CORS headers: the frontend is served same-origin through
+        # the platform proxy, so cross-origin access is never granted.
         self.send_header("Connection", "close")
         self.close_connection = True
         self.end_headers()
@@ -207,7 +209,12 @@ class Handler(BaseHTTPRequestHandler):
             return
         if not self._authorized():
             return
-        length = int(self.headers.get("Content-Length") or 0)
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            self._send(json.dumps({"error": "invalid request"}), status=400,
+                       content_type="application/json; charset=utf-8")
+            return
         if length <= 0 or length > 65536:
             self._send(json.dumps({"error": "invalid request"}), status=400,
                        content_type="application/json; charset=utf-8")
@@ -255,10 +262,7 @@ def serve_socket(socket_path: str) -> None:
 
 
 def main() -> int:
-    port = os.environ.get("NASHEALTHCHECK_PORT")
-    if port:  # local development only; production uses the socket
-        ThreadingHTTPServer(("127.0.0.1", int(port)), Handler).serve_forever()
-        return 0
+    # Unix socket only; no TCP listener exists in this codebase.
     serve_socket(os.environ.get("NASHEALTHCHECK_SOCKET", DEFAULT_SOCKET))
     return 0
 

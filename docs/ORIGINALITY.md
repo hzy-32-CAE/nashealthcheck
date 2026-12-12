@@ -27,17 +27,29 @@
    不保存路径、文件名与哈希，最小留存；
 4. 全程本地运行、无遥测、无出站请求，哈希仅在内存中分组使用。
 
+### 与 TOS 官方 Deduplication Manager 的区别
+我们注意到 TOS 应用中心已有官方 Deduplication Manager，它通过哈希
+比对把重复文件实际合并为硬链接，属于会改动文件系统的清理工具。
+本应用定位完全不同：只做只读体检与报告——列出空间占用、重复文件
+可回收清单和备份健康状态，**绝不合并、删除、移动或以任何方式
+改动用户文件**，是否清理、如何清理完全由用户自行决定。此外本应用
+还覆盖空间排行、大文件/旧文件清单与备份新鲜度/骤降提醒，并提供
+默认开启的隐私模式报告，这些都不在官方去重工具的范围内。两者是
+互补关系，不是同类替代。
+
 ### 独立开发说明
 本应用为独立原创开发，全部代码自行编写，仅使用 Python 标准库，
 无第三方依赖、无付费 API，未复制或打包任何现有开源应用。
 图标为原创 SVG。
 
 ### TOS 适配点
-Deb 单包双架构分别提交；专用非 root 用户与最小权限 systemd 单元；
-共享文件夹只读且须用户授权；14 语言 lang 文件（简中/繁中/英文
-为完整文案）；本地 Web UI 带 CSRF 防护、默认仅监听 127.0.0.1；
-数据目录 0750、报告与状态 0600；生命周期脚本不联网、不触碰
-用户共享文件。
+Deb 单包双架构分别提交；专用非 root 用户与最小权限 systemd 单元
+（含出站网络封锁）；共享文件夹只读且须用户授权；26 语言 lang
+文件（简中/繁中/英文为完整文案，其余暂填英文）；Web 界面按官方
+WebUI Internal Open 模式内嵌于 TOS 桌面（iframe），前端经平台代理
+访问后端 Unix socket，复用 TOS 登录并校验 Cookie + X-Csrf-Token
+双头，不监听任何 TCP 端口；数据目录 0750、报告与状态 0600；
+生命周期脚本不联网、不触碰用户共享文件。
 
 ---
 
@@ -72,6 +84,20 @@ uploaded to any cloud service.
 4. Fully local, no telemetry, no outbound requests; hashes are used
    in memory only for grouping.
 
+### Difference from the official TOS Deduplication Manager
+We are aware that the TOS App Center already offers the official
+Deduplication Manager, which uses hash comparison to actually merge
+duplicate files into hard links — a cleanup tool that modifies the
+file system. This app is positioned completely differently: it only
+performs a read-only checkup and report (space usage, duplicate
+reclaim list, backup health) and **never merges, deletes, moves, or
+otherwise modifies user files**; whether and how to clean up is
+entirely the user's decision. It additionally covers space ranking,
+large/old file lists, backup freshness and drop alerts, and a
+privacy-mode report that is on by default — none of which are in
+scope for the official deduplication tool. The two are complementary,
+not substitutes.
+
 ### Independent development
 Independently developed from scratch. All code is original, uses only
 the Python standard library, has no third-party dependencies and no
@@ -80,9 +106,13 @@ application. The icon is original SVG artwork.
 
 ### TOS integration
 Single-package Deb submitted per architecture; dedicated non-root
-user with a least-privilege systemd unit; read-only shared-folder
-access granted by the user; 14-language lang file (full Simplified
-Chinese, Traditional Chinese, and English copy); local Web UI with
-CSRF protection bound to 127.0.0.1 by default; data directory 0750,
-reports and state 0600; lifecycle scripts never access the network
-or touch user files.
+user with a least-privilege systemd unit (including outbound network
+lockdown); read-only shared-folder access granted by the user;
+26-language lang file (full Simplified Chinese, Traditional Chinese,
+and English copy, English fallback elsewhere); Web UI embedded in
+the TOS desktop per the official WebUI Internal Open mode (iframe),
+with the frontend reaching the backend Unix socket through the
+platform proxy, reusing TOS login and validating both the Cookie and
+X-Csrf-Token headers, and listening on no TCP port at all; data
+directory 0750, reports and state 0600; lifecycle scripts never
+access the network or touch user files.

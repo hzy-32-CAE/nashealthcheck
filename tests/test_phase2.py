@@ -1,7 +1,11 @@
+import http.client
 import json
 import os
+import socket
+import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 
@@ -17,6 +21,65 @@ class WebUiTests(unittest.TestCase):
         for raw in ("/etc", "/usr/local", "relative/path", "/", ""):
             with self.assertRaises(ValueError):
                 webui.validate_roots(raw)
+
+    def test_validate_roots_resolves_traversal_and_parent_symlink(self):
+        # /mnt/../etc must be judged after resolve, not by raw string.
+        with self.assertRaises(ValueError):
+            webui.validate_roots("/mnt/../etc")
+        with tempfile.TemporaryDirectory() as tmp:
+            link_parent = Path(tmp) / "link-to-etc"
+            link_parent.symlink_to("/etc", target_is_directory=True)
+            with self.assertRaises(ValueError):
+                webui.validate_roots(str(link_parent / "ssl"))
+            # Parent symlink to an allowed dir resolves and is accepted
+            # under its real path.
+            share = Path(tmp) / "share"
+            share.mkdir()
+            alias = Path(tmp) / "alias"
+            alias.symlink_to(tmp, target_is_directory=True)
+            roots = webui.validate_roots(str(alias / "share"))
+            self.assertEqual(roots, [str(share.resolve())])
+
+    def test_no_tcp_listener_branch(self):
+        source = Path(webui.__file__).read_text(encoding="utf-8")
+        self.assertNotIn("NASHEALTHCHECK_PORT", source)
+        self.assertNotIn("ThreadingHTTPServer", source)
+        self.assertNotIn("Access-Control-Allow-Origin", source)
+
+    def test_socket_response_has_no_cors_and_rejects_bad_length(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            sock_path = str(Path(tmp) / "api.sock")
+            thread = threading.Thread(
+                target=webui.serve_socket, args=(sock_path,), daemon=True)
+            thread.start()
+            for _ in range(100):
+                if Path(sock_path).exists():
+                    break
+                threading.Event().wait(0.02)
+
+            class UnixHTTP(http.client.HTTPConnection):
+                def connect(self):
+                    self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+                    self.sock.connect(sock_path)
+
+            conn = UnixHTTP("localhost", timeout=5)
+            conn.request("GET", "/healthz")
+            resp = conn.getresponse()
+            resp.read()
+            self.assertEqual(resp.status, 200)
+            self.assertIsNone(resp.getheader("Access-Control-Allow-Origin"))
+            self.assertIsNone(resp.getheader("Access-Control-Allow-Credentials"))
+            conn.close()
+
+            raw = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            raw.connect(sock_path)
+            raw.sendall(
+                b"POST /scan HTTP/1.1\r\nHost: x\r\n"
+                b"Cookie: TMSESSNAME=a; X-Csrf-Token=t\r\n"
+                b"X-Csrf-Token: t\r\nContent-Length: not-a-number\r\n\r\n")
+            data = raw.recv(4096)
+            raw.close()
+            self.assertIn(b"400", data.split(b"\r\n", 1)[0])
 
     def test_scan_writes_private_report(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -92,6 +155,32 @@ class PackagingTests(unittest.TestCase):
         self.assertLess(len(svg.encode()), 50 * 1024)
         for banned in ("<script", "foreignObject", "onclick", "javascript:"):
             self.assertNotIn(banned, svg)
+
+    def test_service_outbound_lockdown(self):
+        text = (build_deb.ASSETS / "nashealthcheck.service").read_text(encoding="utf-8")
+        for directive in ("PrivateNetwork=true", "IPAddressDeny=any",
+                          "RestrictAddressFamilies=AF_UNIX", "User=nashealthcheck"):
+            self.assertIn(directive, text)
+
+    def test_postrm_purge_removes_webui_residual(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "nashealthcheck"
+            for sub in ("data", "logs", "config"):
+                (root / sub).mkdir(parents=True)
+                (root / sub / "x").write_text("x")
+            for name in ("index.html", "app.js", "styles.css"):
+                (root / name).write_text("x")
+            keep = root / "keep.txt"
+            keep.write_text("x")
+            env = dict(os.environ, NASHEALTHCHECK_ROOT=str(root))
+            subprocess.run(
+                ["bash", str(build_deb.SCRIPTS / "postrm"), "purge"],
+                check=True, env=env, capture_output=True, text=True)
+            for sub in ("data", "logs", "config"):
+                self.assertFalse((root / sub).exists())
+            for name in ("index.html", "app.js", "styles.css"):
+                self.assertFalse((root / name).exists())
+            self.assertTrue(keep.exists())
 
     def test_scripts_no_network(self):
         for name in ("preinst", "postinst", "prerm", "postrm"):
