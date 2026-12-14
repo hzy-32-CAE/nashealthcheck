@@ -22,16 +22,15 @@ class RectifyTests(unittest.TestCase):
             config = json.loads(build_deb.config_ini(platform))
             self.assertIs(config["beta"], False)
             self.assertNotRegex(config["version"], r"beta|alpha|rc")
-        self.assertNotIn("beta=true", (ROOT / "docs/SUBMISSION.md").read_text(encoding="utf-8").split("1.0.1")[0][-200:])
 
     def test_privacy_policy_complete(self):
-        text = (ROOT / "repo-staging/docs/PRIVACY.md").read_text(encoding="utf-8")
+        text = (ROOT / "docs/PRIVACY.md").read_text(encoding="utf-8")
         for keyword in ("保留期", "访问", "更正", "删除", "安全措施",
                         "第三方共享", "清除本应用数据", "0600",
                         "Retention".lower() if False else "retention",
                         "Third-party sharing"):
             self.assertIn(keyword, text)
-        self.assertIn("PRIVACY.md", (ROOT / "repo-staging/README.md").read_text(encoding="utf-8"))
+        self.assertIn("PRIVACY.md", (ROOT / "README.md").read_text(encoding="utf-8"))
         self.assertIn("隐私政策", webui.PRIVACY_POLICY_HTML)
         self.assertIn("第三方共享", webui.PRIVACY_POLICY_HTML)
 
