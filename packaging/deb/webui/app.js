@@ -16,10 +16,10 @@ function getCookie(name) {
 function authHeaders() {
   const sessionName = getCookie("TMSESSNAME");
   const csrfToken = getCookie("X-Csrf-Token");
+  void sessionName; // sent automatically via credentials: "include"
   return {
     "Content-Type": "application/json",
-    "X-Csrf-Token": csrfToken,
-    "Cookie": `TMSESSNAME=${sessionName}; X-Csrf-Token=${csrfToken};`
+    "X-Csrf-Token": csrfToken
   };
 }
 
@@ -75,5 +75,22 @@ document.getElementById("last").addEventListener("click", async () => {
   try {
     const html = await callApi("report", { method: "GET" });
     document.getElementById("report").innerHTML = html;
+  } catch (e) { /* error already shown */ }
+});
+
+document.getElementById("privacy-policy").addEventListener("click", async () => {
+  showError("");
+  try {
+    const html = await callApi("privacy", { method: "GET" });
+    document.getElementById("report").innerHTML = html;
+  } catch (e) { /* error already shown */ }
+});
+
+document.getElementById("clear").addEventListener("click", async () => {
+  if (!window.confirm("确定清除本应用保存的报告与状态数据吗？共享文件夹文件不受影响。")) return;
+  showError("");
+  try {
+    await callApi("clear-data", { method: "POST", body: "{}" });
+    document.getElementById("report").innerHTML = "<p>本应用数据已清除。</p>";
   } catch (e) { /* error already shown */ }
 });

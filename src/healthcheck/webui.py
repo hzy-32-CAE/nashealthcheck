@@ -62,6 +62,56 @@ def _write_private(path: Path, content: str) -> None:
         raise
 
 
+PRIVACY_POLICY_HTML = """<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>隐私政策 / Privacy Policy</title></head><body>
+<h1>隐私政策 / Privacy Policy</h1>
+<p>存储与备份健康体检（Storage &amp; Backup Health Check），发布者 HomeNAS Tools。
+完整政策见 https://github.com/hzy-32-CAE/nashealthcheck/blob/main/docs/PRIVACY.md</p>
+<h2>收集与处理</h2>
+<p>本应用只读扫描你授权的共享文件夹，全部处理在本机完成；不收集、
+不上传任何个人数据，无遥测、无出站网络请求。</p>
+<h2>本地保存与保留期</h2>
+<p>仅在本机应用数据目录保存最近一份报告与备份聚合状态（标签、文件数、
+总容量、检查时间），不保存绝对路径、文件名、文件内容或哈希。
+数据保留到你使用应用内「清除本应用数据」、卸载应用为止。</p>
+<h2>你的权利与删除渠道</h2>
+<p>你可随时查看报告（访问）、重新扫描更新（更正）、点击应用内
+「清除本应用数据」或卸载应用（删除全部本地数据）；也可通过
+GitHub Issues 联系发布者。</p>
+<h2>安全措施</h2>
+<p>专用非 root 用户运行；报告与状态文件权限 0600、数据目录 0750；
+界面经 TOS 平台代理复用登录鉴权（Cookie + X-Csrf-Token 双头校验），
+不监听 TCP 端口。</p>
+<h2>第三方共享</h2>
+<p>不与任何第三方共享数据；无第三方 SDK、无云端服务。</p>
+<h2>English summary</h2>
+<p>All processing is local and read-only. No personal data is collected,
+uploaded or shared with third parties. Only the latest report and
+aggregate backup state are kept on the device (0600) until you clear
+them in the app or uninstall. You may access, correct (re-scan) and
+delete your data at any time via the in-app clear function, uninstall,
+or GitHub Issues.</p>
+</body></html>
+"""
+
+
+def clear_app_data() -> int:
+    """Delete app-owned report/state/log/config files (user rights)."""
+    removed = 0
+    for sub in ("data", "logs", "config"):
+        directory = app_root() / sub
+        if os.environ.get("NASHEALTHCHECK_DATA") and sub == "data":
+            directory = Path(os.environ["NASHEALTHCHECK_DATA"])
+        if not directory.is_dir():
+            continue
+        for entry in directory.iterdir():
+            if entry.is_file() or entry.is_symlink():
+                entry.unlink()
+                removed += 1
+    return removed
+
+
 def validate_roots(raw: str) -> list[str]:
     roots: list[str] = []
     for line in raw.splitlines():
@@ -188,6 +238,9 @@ class Handler(BaseHTTPRequestHandler):
         if path in ("/healthz", "/health"):
             self._send("ok", content_type="text/plain; charset=utf-8")
             return
+        if path == "/privacy":
+            self._send(PRIVACY_POLICY_HTML)
+            return
         if not self._authorized():
             return
         if path == "/report":
@@ -203,6 +256,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         path = normalize_path(self.path)
+        if path == "/clear-data":
+            if not self._authorized():
+                return
+            removed = clear_app_data()
+            self._send(json.dumps({"ok": True, "removed": removed}),
+                       content_type="application/json; charset=utf-8")
+            return
         if path != "/scan":
             self._send(json.dumps({"error": "not found"}), status=404,
                        content_type="application/json; charset=utf-8")

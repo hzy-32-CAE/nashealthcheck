@@ -1,18 +1,20 @@
 #!/bin/bash
-# No network access. Creates only app-owned runtime directories with
-# tight permissions; never touches shared folders or user files.
+# Post-installation: create runtime dirs, set ownership/permissions,
+# extract the static frontend, enable and start the service.
+# No network access; never touches shared folders or user files.
 # Shared-folder access: join the allusers group so the user can grant
-# read-only access in TOS shared folder settings (guide 10.6); the
-# app itself never modifies shared folder permissions.
+# read-only access in TOS shared folder settings; the app itself
+# never modifies shared folder permissions.
 set -e
 APP_ROOT="${NASHEALTHCHECK_ROOT:-/usr/local/nashealthcheck}"
 APP_USER="nashealthcheck"
 case "$1" in
   configure)
-    mkdir -p "$APP_ROOT/data" "$APP_ROOT/logs" "$APP_ROOT/config" /var/api
-    chmod 0750 "$APP_ROOT/data" "$APP_ROOT/logs" "$APP_ROOT/config"
+    # /var/api must exist because it is listed in ReadWritePaths.
+    mkdir -p "$APP_ROOT/data" "$APP_ROOT/logs" "$APP_ROOT/config" /var/api 2>/dev/null || true
+    chmod 0750 "$APP_ROOT/data" "$APP_ROOT/logs" "$APP_ROOT/config" 2>/dev/null || true
     if id "$APP_USER" >/dev/null 2>&1; then
-      chown "$APP_USER:$APP_USER" "$APP_ROOT/data" "$APP_ROOT/logs" "$APP_ROOT/config" 2>/dev/null || true
+      chown -R "$APP_USER:$APP_USER" "$APP_ROOT" 2>/dev/null || true
       usermod -aG allusers "$APP_USER" 2>/dev/null || true
     fi
     for f in "$APP_ROOT/data/state.json" "$APP_ROOT/data/last-report.html"; do
@@ -20,11 +22,14 @@ case "$1" in
     done
     if [ -f "$APP_ROOT/webui.bz2" ]; then
       (cd "$APP_ROOT" && tar -xjf webui.bz2 2>/dev/null) || true
+      if id "$APP_USER" >/dev/null 2>&1; then
+        chown "$APP_USER:$APP_USER" "$APP_ROOT/index.html" "$APP_ROOT/app.js" "$APP_ROOT/styles.css" 2>/dev/null || true
+      fi
     fi
     if [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
       systemctl daemon-reload >/dev/null 2>&1 || true
       systemctl enable nashealthcheck.service >/dev/null 2>&1 || true
-      systemctl restart nashealthcheck.service >/dev/null 2>&1 || true
+      systemctl start nashealthcheck.service >/dev/null 2>&1 || true
     fi
     ;;
 esac

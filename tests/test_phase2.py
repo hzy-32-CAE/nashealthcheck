@@ -116,7 +116,10 @@ class PackagingTests(unittest.TestCase):
             self.assertNotIn("depend", config)  # Docker-only field
             self.assertNotIn("name", config)
             self.assertEqual(config["category"], ["Utilities", "Backup_Sync"])
-            self.assertEqual(config["low_version"], "7.0")
+            self.assertEqual(config["low_version"], "TOS7.0")
+            self.assertIs(config["beta"], False)
+            self.assertEqual(config["version"], "1.0.1")
+            self.assertIn("PRIVACY.md", config["help"])
             self.assertEqual(config["platform"], platform)
             self.assertEqual(config["user"], "nashealthcheck")
             self.assertEqual(config["publisher"], "HomeNAS Tools")
@@ -156,11 +159,20 @@ class PackagingTests(unittest.TestCase):
         for banned in ("<script", "foreignObject", "onclick", "javascript:"):
             self.assertNotIn(banned, svg)
 
-    def test_service_outbound_lockdown(self):
+    def test_service_template_hardening(self):
+        # Aligned with the official TOS 7 Deb template hardening set;
+        # extra network-namespace directives were removed in 1.0.1
+        # because they can block service start-up on TOS.
         text = (build_deb.ASSETS / "nashealthcheck.service").read_text(encoding="utf-8")
-        for directive in ("PrivateNetwork=true", "IPAddressDeny=any",
-                          "RestrictAddressFamilies=AF_UNIX", "User=nashealthcheck"):
+        for directive in ("User=nashealthcheck", "ProtectSystem=strict",
+                          "NoNewPrivileges=true", "Restart=on-failure",
+                          "ExecStartPre=-/bin/rm -f /var/api/nashealthcheck.sock",
+                          "ReadWritePaths=/usr/local/nashealthcheck/data "
+                          "/usr/local/nashealthcheck/logs /var/api"):
             self.assertIn(directive, text)
+        for banned in ("PrivateNetwork", "IPAddressDeny",
+                       "RestrictAddressFamilies", "User=root"):
+            self.assertNotIn(banned, text)
 
     def test_postrm_purge_removes_webui_residual(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -180,7 +192,7 @@ class PackagingTests(unittest.TestCase):
                 self.assertFalse((root / sub).exists())
             for name in ("index.html", "app.js", "styles.css"):
                 self.assertFalse((root / name).exists())
-            self.assertTrue(keep.exists())
+            self.assertFalse(keep.exists())  # purge removes the app dir
 
     def test_scripts_no_network(self):
         for name in ("preinst", "postinst", "prerm", "postrm"):

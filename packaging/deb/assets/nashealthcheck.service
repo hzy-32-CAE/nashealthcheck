@@ -1,6 +1,7 @@
 [Unit]
 Description=Storage and Backup Health Check (read-only, local)
 After=network.target
+Wants=network.target
 StartLimitBurst=5
 StartLimitIntervalSec=60
 
@@ -9,10 +10,17 @@ Type=simple
 User=nashealthcheck
 Group=nashealthcheck
 WorkingDirectory=/usr/local/nashealthcheck
+ExecStartPre=-/bin/rm -f /var/api/nashealthcheck.sock
 ExecStart=/usr/local/nashealthcheck/bin/nashealthcheck
 EnvironmentFile=/usr/local/nashealthcheck/nashealthcheck.env
 TimeoutStartSec=30
 TimeoutStopSec=10
+Restart=on-failure
+RestartSec=3
+
+# Security hardening (official TOS 7 Deb template set). The backend
+# only serves the platform proxy over the Unix socket
+# /var/api/nashealthcheck.sock and makes no outbound requests.
 NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true
@@ -25,19 +33,13 @@ MemoryDenyWriteExecute=true
 LockPersonality=true
 RestrictSUIDSGID=true
 RemoveIPC=true
-# Outbound network lockdown: the backend only serves the platform proxy
-# over the filesystem Unix socket /var/api/nashealthcheck.sock, so a
-# private network namespace, IP deny-all and AF_UNIX-only address
-# families do not affect the proxy channel.
-PrivateNetwork=true
-IPAddressDeny=any
-RestrictAddressFamilies=AF_UNIX
 SystemCallArchitectures=native
+
+# Read-write paths
 ReadWritePaths=/usr/local/nashealthcheck/data /usr/local/nashealthcheck/logs /var/api
-MemoryMax=256M
-CPUQuota=50%
+
+# Resource limits
 LimitNOFILE=65536
-LimitNPROC=128
 
 [Install]
 WantedBy=multi-user.target

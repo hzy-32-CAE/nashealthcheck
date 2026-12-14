@@ -26,7 +26,7 @@ import tarfile
 from pathlib import Path
 
 APP_ID = "nashealthcheck"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = Path(__file__).resolve().parent / "assets"
 SCRIPTS = Path(__file__).resolve().parent / "scripts"
@@ -54,14 +54,14 @@ def config_ini(platform: str) -> str:
         "maxmin": True,
         "width": 1180,
         "height": 680,
-        "help": "https://github.com/hzy-32-CAE/nashealthcheck",
+        "help": "https://github.com/hzy-32-CAE/nashealthcheck/blob/main/docs/PRIVACY.md",
         "version": VERSION,
-        "beta": True,
-        "low_version": "7.0",
+        "beta": False,
+        "low_version": "TOS7.0",
         "category": ["Utilities", "Backup_Sync"],
         "relation": [],
         "platform": platform,
-        "official": "",
+        "official": "https://github.com/hzy-32-CAE/nashealthcheck",
         "application_type": "deb",
         "system_id": APP_ID,
         "package": APP_ID,
@@ -78,7 +78,7 @@ Architecture: {arch}
 Section: utils
 Priority: optional
 Maintainer: HomeNAS Tools
-Depends: python3 (>= 3.10), systemd
+Depends: libc6 (>= 2.35), python3 (>= 3.10), systemd
 Installed-Size: {installed_kb}
 Description: Storage and backup health check for TOS (read-only, local)
  Read-only scan of user-authorized shared folders: space usage ranking,
@@ -145,7 +145,9 @@ def build(platform: str, arch: str) -> Path:
     for path in stage.rglob("*"):
         if path.is_dir():
             path.chmod(0o750 if path.name in {"data", "logs", "config"} else 0o755)
-        elif path.suffix in {".py", ".ini", ".lang", ".svg", ".service", ".env", ".bz2"}:
+        elif path.suffix == ".env":
+            path.chmod(0o640)
+        elif path.suffix in {".py", ".ini", ".lang", ".svg", ".service", ".bz2"}:
             path.chmod(0o644)
 
     installed_kb = max(1, sum(p.stat().st_size for p in stage.rglob("*") if p.is_file()) // 1024)

@@ -1,24 +1,84 @@
-# 隐私与安全设计
+# 隐私政策 / Privacy Policy
 
-## 原则
+**应用**：存储与备份健康体检（Storage & Backup Health Check，appid `nashealthcheck`）
+**发布者**：HomeNAS Tools
+**生效版本**：1.0.1 起
+**公开地址**：https://github.com/hzy-32-CAE/nashealthcheck/blob/main/docs/PRIVACY.md
 
-1. **最小授权**：只扫描用户明确授权的目录；默认只读挂载/只读权限。
-2. **本地处理**：扫描、哈希、报告生成全部在本机完成；无网络请求、无遥测、无云端分析。
-3. **最小留存**：状态文件只保存备份标签、文件数、总容量和检查时间；不保存绝对路径、文件名、文件内容或文件哈希。
-4. **默认脱敏分享**：隐私模式隐藏文件名、目录名和备份标签，只保留聚合统计和本地短指纹。
-5. **不自动破坏**：永不自动删除、移动或覆盖用户文件；清理建议必须由用户人工确认。
-6. **权限收紧**：报告和状态文件以 `0600` 创建；应用以专用非 root 用户运行；禁止 privileged 和 host network。
+## 1. 我们收集什么
 
-## 威胁模型
+**不收集任何个人数据。** 本应用只读扫描你在 TOS 中主动授权的共享
+文件夹，在本机生成空间占用、重复文件与备份新鲜度报告。扫描、哈希与
+报告生成全部在本机完成；无遥测、无出站网络请求、无第三方 SDK、
+无云端服务，任何信息都不会离开你的 NAS。
 
-| 威胁 | 影响 | 缓解 |
-|---|---|---|
-| 报告被转发，暴露家庭文件名/目录结构 | 隐私泄露 | 隐私模式默认推荐；非隐私模式也只显示相对路径，不显示绝对路径 |
-| 符号链接指向授权目录外 | 越界扫描 | 根目录符号链接拒绝；遍历中跳过所有符号链接 |
-| 恶意文件名注入 HTML | 报告打开时脚本执行 | HTML 全量转义；CSP `default-src 'none'`；无外部资源 |
-| 日志记录敏感路径 | 本地信息泄露 | 控制台只输出聚合数；错误只记录根编号、错误码和相对路径，隐私模式再脱敏 |
-| 哈希被用于推断文件身份 | 文件指纹泄露 | 哈希只在内存中用于分组，不写入报告或状态文件 |
-| 误判重复导致误删 | 数据损失 | 大小+抽样哈希+完整哈希三级确认；硬链接排除；只给计划不删除 |
-| 备份异常误报 | 用户焦虑或错误操作 | 阈值可配置；报告标注异常类型；建议先检查任务再处理 |
-| 应用权限过大 | 审核拒绝或安全事故 | 专用非 root 用户、只读目录授权、最小权限声明、无 privileged |
-| Web UI 未授权访问 | 局域网信息泄露 | 界面内嵌 TOS 桌面（iframe），后端只监听 Unix socket 并经平台代理复用 TOS 登录，Cookie + X-Csrf-Token 双头校验；不监听 TCP 端口、不暴露局域网或公网 |
+## 2. 本地保存什么、保留多久（保留期）
+
+仅在应用数据目录（`/usr/local/nashealthcheck/data`，权限 0750）保存：
+
+- 最近一份健康报告（`last-report.html`，权限 0600）；
+- 备份聚合状态（`state.json`，权限 0600）：备份标签、文件数、
+  总容量、检查时间。**不保存**绝对路径、文件名、文件内容或文件哈希；
+  哈希仅在内存中用于重复分组，进程退出即消失。
+
+保留期：上述数据保留到你主动清除或卸载应用为止，不设云端副本，
+也没有自动上传或同步。
+
+## 3. 你的权利（访问 / 更正 / 删除）与删除渠道
+
+- **访问**：在应用内点击「查看上次报告」即可查看全部本地保存内容。
+- **更正**：重新运行一次体检即以最新结果覆盖旧报告与状态。
+- **删除**：在应用内点击「清除本应用数据」立即删除报告、状态、日志
+  与配置；或直接卸载应用，卸载时自动清理全部应用数据、配置与日志，
+  不留残留。共享文件夹中的你的文件在任何情况下都不会被删除或修改。
+- **联系渠道**：通过本仓库 GitHub Issues 联系发布者
+  （https://github.com/hzy-32-CAE/nashealthcheck/issues ）。
+  反馈时请勿贴真实路径、文件名或完整报告，需要附报告请先开隐私模式。
+
+## 4. 安全措施
+
+- 专用非 root 用户 `nashealthcheck` 运行，最小权限；
+- 报告/状态文件 0600、数据/日志/配置目录 0750；
+- 界面内嵌 TOS 桌面（iframe），后端只监听 Unix socket 并经平台代理
+  复用 TOS 登录，Cookie + X-Csrf-Token 双头校验；不监听 TCP 端口，
+  不暴露局域网或公网；
+- 只读扫描：永不删除、移动或覆盖用户文件，清理建议须人工确认；
+- 隐私模式（默认开启）隐藏文件名、目录名与备份标签，只保留聚合统计。
+
+## 5. 第三方共享
+
+**不与任何第三方共享数据。** 无广告、无统计、无云端分析；
+应用不发起任何出站网络连接。
+
+## 6. 政策变更
+
+政策变更会更新本页面并在新版本发布说明中注明；继续使用即视为知悉。
+
+---
+
+# Privacy Policy (English)
+
+**App**: Storage & Backup Health Check (`nashealthcheck`) · **Publisher**: HomeNAS Tools
+**Public URL**: https://github.com/hzy-32-CAE/nashealthcheck/blob/main/docs/PRIVACY.md
+
+1. **Collection**: No personal data is collected. The app read-only scans
+   shared folders you authorize in TOS and generates the report locally.
+   No telemetry, no outbound network requests, no third-party SDKs or
+   cloud services; nothing leaves your NAS.
+2. **Local storage & retention**: Only the latest report
+   (`last-report.html`, 0600) and aggregate backup state (`state.json`,
+   0600: label, file count, total size, check time) are kept in the app
+   data directory (0750). Absolute paths, file names, file contents and
+   hashes are never stored. Data is retained until you clear it in the
+   app or uninstall; there is no cloud copy.
+3. **Your rights & deletion channel**: Access via "View last report";
+   correct by re-running a scan; delete via the in-app
+   "Clear app data" button or by uninstalling (uninstall removes all app
+   data, configuration and logs). Your shared-folder files are never
+   deleted or modified. Contact: GitHub Issues on this repository.
+4. **Security measures**: Dedicated non-root user, least privilege;
+   0600 files / 0750 directories; iframe UI behind the TOS platform
+   proxy with Cookie + X-Csrf-Token dual-header auth; no TCP listener.
+5. **Third-party sharing**: None. No ads, analytics or cloud processing;
+   the app makes no outbound connections.
+6. **Changes**: Updates are published on this page and noted in release notes.

@@ -1,19 +1,21 @@
 #!/bin/bash
-# remove: keep reports/state so reinstall/upgrade loses nothing.
-# purge: delete only app-owned runtime data under the app directory
-# and the app socket. Shared folders and user files are never
-# touched. The dedicated user is owned by the platform and is not
-# deleted here.
+# remove/purge: delete all app-owned configuration, data, logs, the
+# extracted static frontend and the socket so no configuration or
+# user data is left behind after uninstall. Shared folders and user
+# files are never touched. The dedicated user is owned by the
+# platform and is not deleted here. On upgrade nothing is deleted.
 set -e
 APP_ROOT="${NASHEALTHCHECK_ROOT:-/usr/local/nashealthcheck}"
 case "$1" in
-  purge)
+  remove|purge)
     case "$APP_ROOT" in
       *..*) ;;  # never act on a path containing traversal
       /usr/local/nashealthcheck|*/nashealthcheck)
         rm -rf "$APP_ROOT/data" "$APP_ROOT/logs" "$APP_ROOT/config"
-        # Static frontend extracted from webui.bz2 by postinst.
         rm -f "$APP_ROOT/index.html" "$APP_ROOT/app.js" "$APP_ROOT/styles.css"
+        if [ "$1" = "purge" ]; then
+          rm -rf "$APP_ROOT"
+        fi
         ;;
     esac
     rm -f /var/api/nashealthcheck.sock
