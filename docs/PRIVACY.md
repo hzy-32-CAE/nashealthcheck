@@ -2,15 +2,17 @@
 
 **应用**：存储与备份健康体检（Storage & Backup Health Check，appid `nashealthcheck`）
 **发布者**：HomeNAS Tools
-**生效版本**：1.0.1 起
+**生效版本**：1.0.2 起
 **公开地址**：https://github.com/hzy-32-CAE/nashealthcheck/blob/main/docs/PRIVACY.md
 
 ## 1. 我们收集什么
 
-**不收集任何个人数据。** 本应用只读扫描你在 TOS 中主动授权的共享
-文件夹，在本机生成空间占用、重复文件与备份新鲜度报告。扫描、哈希与
-报告生成全部在本机完成；无遥测、无出站网络请求、无第三方 SDK、
-无云端服务，任何信息都不会离开你的 NAS。
+**不收集任何个人数据。** 本应用在你手动点击「开始只读体检」后，
+只读扫描你在 TOS 中主动授权的共享文件夹：读取文件元数据（名称、大小、
+修改时间）并在本机内存中计算哈希用于重复分组，生成空间占用、重复文件
+与备份新鲜度报告。扫描、哈希与报告生成全部在本机完成；无遥测、无出站
+网络请求、无第三方 SDK、无云端服务，任何信息都不会离开你的 NAS。
+应用不会定时或后台自动扫描，也不会读取 SMART、RAID 或快照信息。
 
 ## 2. 本地保存什么、保留多久（保留期）
 
@@ -61,10 +63,13 @@
 **App**: Storage & Backup Health Check (`nashealthcheck`) · **Publisher**: HomeNAS Tools
 **Public URL**: https://github.com/hzy-32-CAE/nashealthcheck/blob/main/docs/PRIVACY.md
 
-1. **Collection**: No personal data is collected. The app read-only scans
-   shared folders you authorize in TOS and generates the report locally.
+1. **Collection**: No personal data is collected. When you manually
+   start a check, the app read-only scans shared folders you authorize
+   in TOS, reading file metadata (name, size, modification time) and
+   hashing file contents in local memory only to group duplicates.
    No telemetry, no outbound network requests, no third-party SDKs or
-   cloud services; nothing leaves your NAS.
+   cloud services; nothing leaves your NAS. There is no scheduled or
+   background scanning and no SMART/RAID/snapshot access.
 2. **Local storage & retention**: Only the latest report
    (`last-report.html`, 0600) and aggregate backup state (`state.json`,
    0600: label, file count, total size, check time) are kept in the app

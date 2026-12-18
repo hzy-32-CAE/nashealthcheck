@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class RectifyTests(unittest.TestCase):
     def test_no_beta_marker(self):
-        self.assertEqual(build_deb.VERSION, "1.0.1")
+        self.assertEqual(build_deb.VERSION, "1.0.2")
         for platform in ("x86_64", "aarch64"):
             config = json.loads(build_deb.config_ini(platform))
             self.assertIs(config["beta"], False)
@@ -74,7 +74,7 @@ class RectifyTests(unittest.TestCase):
         self.assertIn('chown -R "$APP_USER:$APP_USER" "$APP_ROOT"', text)
         self.assertIn("systemctl start nashealthcheck.service", text)
         self.assertIn("mkdir -p", text)
-        self.assertIn("/var/api", text)
+        self.assertIn("init.d/nashealthcheck.service", text)
 
     def test_no_docker_artifacts_in_staging(self):
         staging = ROOT / "repo-staging"

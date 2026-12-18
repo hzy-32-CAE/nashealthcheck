@@ -1,6 +1,7 @@
 #!/bin/bash
-# Post-installation: create runtime dirs, set ownership/permissions,
-# extract the static frontend, enable and start the service.
+# Post-installation: ensure the dedicated user exists, create runtime
+# dirs, set ownership/permissions, extract the static frontend, make
+# sure systemd knows the unit, then enable and start the service.
 # No network access; never touches shared folders or user files.
 # Shared-folder access: join the allusers group so the user can grant
 # read-only access in TOS shared folder settings; the app itself
@@ -8,10 +9,22 @@
 set -e
 APP_ROOT="${NASHEALTHCHECK_ROOT:-/usr/local/nashealthcheck}"
 APP_USER="nashealthcheck"
+SYSTEMD_DIR="${NASHEALTHCHECK_SYSTEMD_DIR:-/etc/systemd/system}"
 case "$1" in
   configure)
-    # /var/api must exist because it is listed in ReadWritePaths.
-    mkdir -p "$APP_ROOT/data" "$APP_ROOT/logs" "$APP_ROOT/config" /var/api 2>/dev/null || true
+    # Dedicated user (also created in preinst; repeated here so an
+    # upgrade from a version that relied on the platform still works).
+    if ! getent group "$APP_USER" >/dev/null 2>&1; then
+      groupadd "$APP_USER" 2>/dev/null || addgroup --quiet "$APP_USER" 2>/dev/null || true
+    fi
+    if ! id "$APP_USER" >/dev/null 2>&1; then
+      useradd --no-create-home --shell /usr/sbin/nologin \
+        --gid "$APP_USER" "$APP_USER" 2>/dev/null \
+        || adduser --quiet --disabled-password --gecos "" \
+             --no-create-home --ingroup "$APP_USER" "$APP_USER" 2>/dev/null \
+        || true
+    fi
+    mkdir -p "$APP_ROOT/data" "$APP_ROOT/logs" "$APP_ROOT/config" 2>/dev/null || true
     chmod 0750 "$APP_ROOT/data" "$APP_ROOT/logs" "$APP_ROOT/config" 2>/dev/null || true
     if id "$APP_USER" >/dev/null 2>&1; then
       chown -R "$APP_USER:$APP_USER" "$APP_ROOT" 2>/dev/null || true
@@ -26,10 +39,22 @@ case "$1" in
         chown "$APP_USER:$APP_USER" "$APP_ROOT/index.html" "$APP_ROOT/app.js" "$APP_ROOT/styles.css" 2>/dev/null || true
       fi
     fi
+    # If the platform has not installed the unit from init.d/ into
+    # systemd, link it ourselves so App Center Enable can start it.
+    if [ -f "$APP_ROOT/init.d/nashealthcheck.service" ] \
+       && [ ! -e "$SYSTEMD_DIR/nashealthcheck.service" ] \
+       && [ -d "$SYSTEMD_DIR" ]; then
+      ln -s "$APP_ROOT/init.d/nashealthcheck.service" \
+        "$SYSTEMD_DIR/nashealthcheck.service" 2>/dev/null || true
+    fi
     if [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
       systemctl daemon-reload >/dev/null 2>&1 || true
       systemctl enable nashealthcheck.service >/dev/null 2>&1 || true
-      systemctl start nashealthcheck.service >/dev/null 2>&1 || true
+      if [ -n "$2" ]; then
+        systemctl restart nashealthcheck.service >/dev/null 2>&1 || true
+      else
+        systemctl start nashealthcheck.service >/dev/null 2>&1 || true
+      fi
     fi
     ;;
 esac

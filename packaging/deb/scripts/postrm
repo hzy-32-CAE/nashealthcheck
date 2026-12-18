@@ -1,13 +1,22 @@
 #!/bin/bash
 # remove/purge: delete all app-owned configuration, data, logs, the
-# extracted static frontend and the socket so no configuration or
-# user data is left behind after uninstall. Shared folders and user
-# files are never touched. The dedicated user is owned by the
-# platform and is not deleted here. On upgrade nothing is deleted.
+# extracted static frontend, the socket and our systemd unit symlink
+# so nothing is left behind after uninstall. Shared folders and user
+# files are never touched. On purge the dedicated user/group created
+# by preinst are also removed. On upgrade nothing is deleted.
 set -e
 APP_ROOT="${NASHEALTHCHECK_ROOT:-/usr/local/nashealthcheck}"
+APP_USER="nashealthcheck"
+SYSTEMD_DIR="${NASHEALTHCHECK_SYSTEMD_DIR:-/etc/systemd/system}"
 case "$1" in
   remove|purge)
+    # Remove the unit symlink only if it points at our unit file.
+    if [ -L "$SYSTEMD_DIR/nashealthcheck.service" ]; then
+      case "$(readlink "$SYSTEMD_DIR/nashealthcheck.service" 2>/dev/null)" in
+        */nashealthcheck/init.d/nashealthcheck.service)
+          rm -f "$SYSTEMD_DIR/nashealthcheck.service" ;;
+      esac
+    fi
     case "$APP_ROOT" in
       *..*) ;;  # never act on a path containing traversal
       /usr/local/nashealthcheck|*/nashealthcheck)
@@ -19,6 +28,14 @@ case "$1" in
         ;;
     esac
     rm -f /var/api/nashealthcheck.sock
+    if [ "$1" = "purge" ]; then
+      if id "$APP_USER" >/dev/null 2>&1; then
+        userdel "$APP_USER" >/dev/null 2>&1 || deluser --quiet "$APP_USER" >/dev/null 2>&1 || true
+      fi
+      if getent group "$APP_USER" >/dev/null 2>&1; then
+        groupdel "$APP_USER" >/dev/null 2>&1 || delgroup --quiet "$APP_USER" >/dev/null 2>&1 || true
+      fi
+    fi
     if [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
       systemctl daemon-reload >/dev/null 2>&1 || true
     fi

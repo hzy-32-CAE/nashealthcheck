@@ -1,14 +1,32 @@
 #!/bin/bash
-# No network access, no user creation (the TOS platform creates the
-# dedicated non-root user from config.ini), no data collection.
+# Before install/upgrade: create the dedicated non-root user the
+# systemd unit runs as (TOS 7 lifecycle: preinst creates the user;
+# the platform does not). Idempotent: if the user already exists
+# (e.g. created by a previous version or the platform) it is kept.
+# No network access, no data collection.
 set -e
+APP_USER="nashealthcheck"
 case "$1" in
   install|upgrade)
     if ! command -v python3 >/dev/null 2>&1; then
       echo "nashealthcheck: python3 is required" >&2
       exit 1
     fi
-    mkdir -p /var/api
+    if ! getent group "$APP_USER" >/dev/null 2>&1; then
+      groupadd "$APP_USER" 2>/dev/null || addgroup --quiet "$APP_USER" 2>/dev/null || true
+    fi
+    if ! id "$APP_USER" >/dev/null 2>&1; then
+      # UID >= 1000 per TOS review standards; no home, no login shell.
+      useradd --no-create-home --shell /usr/sbin/nologin \
+        --gid "$APP_USER" "$APP_USER" 2>/dev/null \
+        || adduser --quiet --disabled-password --gecos "" \
+             --no-create-home --ingroup "$APP_USER" "$APP_USER" 2>/dev/null \
+        || true
+    fi
+    if ! id "$APP_USER" >/dev/null 2>&1; then
+      echo "nashealthcheck: failed to create dedicated user $APP_USER" >&2
+      exit 1
+    fi
     ;;
 esac
 exit 0

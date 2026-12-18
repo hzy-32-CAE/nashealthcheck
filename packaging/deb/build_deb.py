@@ -26,7 +26,7 @@ import tarfile
 from pathlib import Path
 
 APP_ID = "nashealthcheck"
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = Path(__file__).resolve().parent / "assets"
 SCRIPTS = Path(__file__).resolve().parent / "scripts"
@@ -134,7 +134,7 @@ def build(platform: str, arch: str) -> Path:
     (app / "webui.bz2").write_bytes(webui_archive())
     launcher = app / "bin" / APP_ID
     launcher.write_text(LAUNCHER, encoding="utf-8", newline="\n")
-    launcher.chmod(0o755)
+    launcher.chmod(0o750)
 
     for name in ("preinst", "postinst", "prerm", "postrm"):
         target = stage / "DEBIAN" / name
@@ -145,9 +145,11 @@ def build(platform: str, arch: str) -> Path:
     for path in stage.rglob("*"):
         if path.is_dir():
             path.chmod(0o750 if path.name in {"data", "logs", "config"} else 0o755)
-        elif path.suffix == ".env":
+        elif path.suffix in {".env", ".py", ".ini", ".lang", ".service"}:
+            # Key files minimised (S11): readable only by owner/group;
+            # postinst chowns the tree to the dedicated app user.
             path.chmod(0o640)
-        elif path.suffix in {".py", ".ini", ".lang", ".svg", ".service", ".bz2"}:
+        elif path.suffix in {".svg", ".bz2"}:
             path.chmod(0o644)
 
     installed_kb = max(1, sum(p.stat().st_size for p in stage.rglob("*") if p.is_file()) // 1024)

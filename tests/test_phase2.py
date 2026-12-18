@@ -118,7 +118,7 @@ class PackagingTests(unittest.TestCase):
             self.assertEqual(config["category"], ["Utilities", "Backup_Sync"])
             self.assertEqual(config["low_version"], "TOS7.0")
             self.assertIs(config["beta"], False)
-            self.assertEqual(config["version"], "1.0.1")
+            self.assertEqual(config["version"], "1.0.2")
             self.assertIn("PRIVACY.md", config["help"])
             self.assertEqual(config["platform"], platform)
             self.assertEqual(config["user"], "nashealthcheck")
@@ -164,11 +164,11 @@ class PackagingTests(unittest.TestCase):
         # extra network-namespace directives were removed in 1.0.1
         # because they can block service start-up on TOS.
         text = (build_deb.ASSETS / "nashealthcheck.service").read_text(encoding="utf-8")
-        for directive in ("User=nashealthcheck", "ProtectSystem=strict",
-                          "NoNewPrivileges=true", "Restart=on-failure",
-                          "ExecStartPre=-/bin/rm -f /var/api/nashealthcheck.sock",
+        for directive in ("User=nashealthcheck", "ProtectSystem=full",
+                          "NoNewPrivileges=true", "StartLimitBurst=5",
+                          "rm -f /var/api/nashealthcheck.sock",
                           "ReadWritePaths=/usr/local/nashealthcheck/data "
-                          "/usr/local/nashealthcheck/logs /var/api"):
+                          "/usr/local/nashealthcheck/logs"):
             self.assertIn(directive, text)
         for banned in ("PrivateNetwork", "IPAddressDeny",
                        "RestrictAddressFamilies", "User=root"):
@@ -197,7 +197,7 @@ class PackagingTests(unittest.TestCase):
     def test_scripts_no_network(self):
         for name in ("preinst", "postinst", "prerm", "postrm"):
             text = (build_deb.SCRIPTS / name).read_text(encoding="utf-8")
-            for banned in ("curl", "wget", "apt ", "pip ", "useradd", "rm -rf /"):
+            for banned in ("curl", "wget", "apt ", "pip ", "rm -rf /"):
                 self.assertNotIn(banned, text, f"{name} contains {banned}")
 
 

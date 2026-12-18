@@ -1,181 +1,181 @@
 [zh-cn]
 name = "存储与备份健康体检"
 auth = "HomeNAS Tools"
-descript = "只读扫描授权共享文件夹，生成中文健康报告：空间占用排行、大文件与旧文件、跨目录重复文件可回收清单、备份新鲜度与容量异常提醒。纯本地运行，无遥测，不删除或移动任何文件。"
-release_note = "1.0.1：按审核意见整改——隐私政策公开可达、应用内清除数据、卸载清理、服务启动加固、移除 beta 标记。"
+descript = "手动点击开始，只读扫描授权共享文件夹，生成中文健康报告：空间占用排行、大文件与旧文件、跨目录重复文件可回收清单、备份新鲜度与容量异常提醒。纯本地运行，无遥测，不删除或移动任何文件。"
+release_note = "1.0.2：按复审意见整改——修复服务启动（安装时创建专用用户、移除 Restart 参数、socket 目录自愈），描述与实际功能对齐，权限最小化。"
 important = "仅扫描用户授权的共享文件夹（只读）；报告保存在本机，隐私模式可隐藏文件名。"
 
 [zh-hk]
 name = "儲存與備份健康檢查"
 auth = "HomeNAS Tools"
 descript = "唯讀掃描授權共享資料夾，產生健康報告：空間占用排行、大檔案與舊檔案、跨目錄重複檔案清單、備份新鮮度與容量異常提醒。純本機運行，無遙測，不刪除或移動任何檔案。"
-release_note = "1.0.1: remediation per review comments."
+release_note = "1.0.2: service start-up fix per review comments."
 important = "僅掃描使用者授權的共享資料夾（唯讀）；報告保存在本機。"
 
 [en-us]
 name = "Storage & Backup Health Check"
 auth = "HomeNAS Tools"
-descript = "Read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
-release_note = "1.0.1: remediation per review comments - public privacy policy, in-app data clearing, uninstall clean-up, service start-up hardening, beta flag removed."
+descript = "Manual, read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
+release_note = "1.0.2: remediation per review comments - service start-up fixed (dedicated user created at install, Restart parameter removed), description aligned with actual features, permissions minimised."
 important = "Scans only user-authorized shared folders (read-only); reports stay on the device, privacy mode hides file names."
 
 [ko-kr]
 name = "Storage & Backup Health Check"
 auth = "HomeNAS Tools"
-descript = "Read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
-release_note = "1.0.1: remediation per review comments - public privacy policy, in-app data clearing, uninstall clean-up, service start-up hardening, beta flag removed."
+descript = "Manual, read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
+release_note = "1.0.2: remediation per review comments - service start-up fixed (dedicated user created at install, Restart parameter removed), description aligned with actual features, permissions minimised."
 important = "Scans only user-authorized shared folders (read-only); reports stay on the device, privacy mode hides file names."
 
 [ja-jp]
 name = "Storage & Backup Health Check"
 auth = "HomeNAS Tools"
-descript = "Read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
-release_note = "1.0.1: remediation per review comments - public privacy policy, in-app data clearing, uninstall clean-up, service start-up hardening, beta flag removed."
+descript = "Manual, read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
+release_note = "1.0.2: remediation per review comments - service start-up fixed (dedicated user created at install, Restart parameter removed), description aligned with actual features, permissions minimised."
 important = "Scans only user-authorized shared folders (read-only); reports stay on the device, privacy mode hides file names."
 
 [de-de]
 name = "Storage & Backup Health Check"
 auth = "HomeNAS Tools"
-descript = "Read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
-release_note = "1.0.1: remediation per review comments - public privacy policy, in-app data clearing, uninstall clean-up, service start-up hardening, beta flag removed."
+descript = "Manual, read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
+release_note = "1.0.2: remediation per review comments - service start-up fixed (dedicated user created at install, Restart parameter removed), description aligned with actual features, permissions minimised."
 important = "Scans only user-authorized shared folders (read-only); reports stay on the device, privacy mode hides file names."
 
 [fr-fr]
 name = "Storage & Backup Health Check"
 auth = "HomeNAS Tools"
-descript = "Read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
-release_note = "1.0.1: remediation per review comments - public privacy policy, in-app data clearing, uninstall clean-up, service start-up hardening, beta flag removed."
+descript = "Manual, read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
+release_note = "1.0.2: remediation per review comments - service start-up fixed (dedicated user created at install, Restart parameter removed), description aligned with actual features, permissions minimised."
 important = "Scans only user-authorized shared folders (read-only); reports stay on the device, privacy mode hides file names."
 
 [it-it]
 name = "Storage & Backup Health Check"
 auth = "HomeNAS Tools"
-descript = "Read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
-release_note = "1.0.1: remediation per review comments - public privacy policy, in-app data clearing, uninstall clean-up, service start-up hardening, beta flag removed."
+descript = "Manual, read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
+release_note = "1.0.2: remediation per review comments - service start-up fixed (dedicated user created at install, Restart parameter removed), description aligned with actual features, permissions minimised."
 important = "Scans only user-authorized shared folders (read-only); reports stay on the device, privacy mode hides file names."
 
 [es-es]
 name = "Storage & Backup Health Check"
 auth = "HomeNAS Tools"
-descript = "Read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
-release_note = "1.0.1: remediation per review comments - public privacy policy, in-app data clearing, uninstall clean-up, service start-up hardening, beta flag removed."
+descript = "Manual, read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
+release_note = "1.0.2: remediation per review comments - service start-up fixed (dedicated user created at install, Restart parameter removed), description aligned with actual features, permissions minimised."
 important = "Scans only user-authorized shared folders (read-only); reports stay on the device, privacy mode hides file names."
 
 [hu-hu]
 name = "Storage & Backup Health Check"
 auth = "HomeNAS Tools"
-descript = "Read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
-release_note = "1.0.1: remediation per review comments - public privacy policy, in-app data clearing, uninstall clean-up, service start-up hardening, beta flag removed."
+descript = "Manual, read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
+release_note = "1.0.2: remediation per review comments - service start-up fixed (dedicated user created at install, Restart parameter removed), description aligned with actual features, permissions minimised."
 important = "Scans only user-authorized shared folders (read-only); reports stay on the device, privacy mode hides file names."
 
 [pl-pl]
 name = "Storage & Backup Health Check"
 auth = "HomeNAS Tools"
-descript = "Read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
-release_note = "1.0.1: remediation per review comments - public privacy policy, in-app data clearing, uninstall clean-up, service start-up hardening, beta flag removed."
+descript = "Manual, read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
+release_note = "1.0.2: remediation per review comments - service start-up fixed (dedicated user created at install, Restart parameter removed), description aligned with actual features, permissions minimised."
 important = "Scans only user-authorized shared folders (read-only); reports stay on the device, privacy mode hides file names."
 
 [tr-tr]
 name = "Storage & Backup Health Check"
 auth = "HomeNAS Tools"
-descript = "Read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
-release_note = "1.0.1: remediation per review comments - public privacy policy, in-app data clearing, uninstall clean-up, service start-up hardening, beta flag removed."
+descript = "Manual, read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
+release_note = "1.0.2: remediation per review comments - service start-up fixed (dedicated user created at install, Restart parameter removed), description aligned with actual features, permissions minimised."
 important = "Scans only user-authorized shared folders (read-only); reports stay on the device, privacy mode hides file names."
 
 [ru-ru]
 name = "Storage & Backup Health Check"
 auth = "HomeNAS Tools"
-descript = "Read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
-release_note = "1.0.1: remediation per review comments - public privacy policy, in-app data clearing, uninstall clean-up, service start-up hardening, beta flag removed."
+descript = "Manual, read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
+release_note = "1.0.2: remediation per review comments - service start-up fixed (dedicated user created at install, Restart parameter removed), description aligned with actual features, permissions minimised."
 important = "Scans only user-authorized shared folders (read-only); reports stay on the device, privacy mode hides file names."
 
 [pt-pt]
 name = "Storage & Backup Health Check"
 auth = "HomeNAS Tools"
-descript = "Read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
-release_note = "1.0.1: remediation per review comments - public privacy policy, in-app data clearing, uninstall clean-up, service start-up hardening, beta flag removed."
+descript = "Manual, read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
+release_note = "1.0.2: remediation per review comments - service start-up fixed (dedicated user created at install, Restart parameter removed), description aligned with actual features, permissions minimised."
 important = "Scans only user-authorized shared folders (read-only); reports stay on the device, privacy mode hides file names."
 
 [cs-cz]
 name = "Storage & Backup Health Check"
 auth = "HomeNAS Tools"
-descript = "Read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
-release_note = "1.0.1: remediation per review comments - public privacy policy, in-app data clearing, uninstall clean-up, service start-up hardening, beta flag removed."
+descript = "Manual, read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
+release_note = "1.0.2: remediation per review comments - service start-up fixed (dedicated user created at install, Restart parameter removed), description aligned with actual features, permissions minimised."
 important = "Scans only user-authorized shared folders (read-only); reports stay on the device, privacy mode hides file names."
 
 [da-dk]
 name = "Storage & Backup Health Check"
 auth = "HomeNAS Tools"
-descript = "Read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
-release_note = "1.0.1: remediation per review comments - public privacy policy, in-app data clearing, uninstall clean-up, service start-up hardening, beta flag removed."
+descript = "Manual, read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
+release_note = "1.0.2: remediation per review comments - service start-up fixed (dedicated user created at install, Restart parameter removed), description aligned with actual features, permissions minimised."
 important = "Scans only user-authorized shared folders (read-only); reports stay on the device, privacy mode hides file names."
 
 [nl-nl]
 name = "Storage & Backup Health Check"
 auth = "HomeNAS Tools"
-descript = "Read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
-release_note = "1.0.1: remediation per review comments - public privacy policy, in-app data clearing, uninstall clean-up, service start-up hardening, beta flag removed."
+descript = "Manual, read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
+release_note = "1.0.2: remediation per review comments - service start-up fixed (dedicated user created at install, Restart parameter removed), description aligned with actual features, permissions minimised."
 important = "Scans only user-authorized shared folders (read-only); reports stay on the device, privacy mode hides file names."
 
 [nb-no]
 name = "Storage & Backup Health Check"
 auth = "HomeNAS Tools"
-descript = "Read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
-release_note = "1.0.1: remediation per review comments - public privacy policy, in-app data clearing, uninstall clean-up, service start-up hardening, beta flag removed."
+descript = "Manual, read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
+release_note = "1.0.2: remediation per review comments - service start-up fixed (dedicated user created at install, Restart parameter removed), description aligned with actual features, permissions minimised."
 important = "Scans only user-authorized shared folders (read-only); reports stay on the device, privacy mode hides file names."
 
 [sv-se]
 name = "Storage & Backup Health Check"
 auth = "HomeNAS Tools"
-descript = "Read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
-release_note = "1.0.1: remediation per review comments - public privacy policy, in-app data clearing, uninstall clean-up, service start-up hardening, beta flag removed."
+descript = "Manual, read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
+release_note = "1.0.2: remediation per review comments - service start-up fixed (dedicated user created at install, Restart parameter removed), description aligned with actual features, permissions minimised."
 important = "Scans only user-authorized shared folders (read-only); reports stay on the device, privacy mode hides file names."
 
 [el-gr]
 name = "Storage & Backup Health Check"
 auth = "HomeNAS Tools"
-descript = "Read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
-release_note = "1.0.1: remediation per review comments - public privacy policy, in-app data clearing, uninstall clean-up, service start-up hardening, beta flag removed."
+descript = "Manual, read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
+release_note = "1.0.2: remediation per review comments - service start-up fixed (dedicated user created at install, Restart parameter removed), description aligned with actual features, permissions minimised."
 important = "Scans only user-authorized shared folders (read-only); reports stay on the device, privacy mode hides file names."
 
 [ro-ro]
 name = "Storage & Backup Health Check"
 auth = "HomeNAS Tools"
-descript = "Read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
-release_note = "1.0.1: remediation per review comments - public privacy policy, in-app data clearing, uninstall clean-up, service start-up hardening, beta flag removed."
+descript = "Manual, read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
+release_note = "1.0.2: remediation per review comments - service start-up fixed (dedicated user created at install, Restart parameter removed), description aligned with actual features, permissions minimised."
 important = "Scans only user-authorized shared folders (read-only); reports stay on the device, privacy mode hides file names."
 
 [th-th]
 name = "Storage & Backup Health Check"
 auth = "HomeNAS Tools"
-descript = "Read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
-release_note = "1.0.1: remediation per review comments - public privacy policy, in-app data clearing, uninstall clean-up, service start-up hardening, beta flag removed."
+descript = "Manual, read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
+release_note = "1.0.2: remediation per review comments - service start-up fixed (dedicated user created at install, Restart parameter removed), description aligned with actual features, permissions minimised."
 important = "Scans only user-authorized shared folders (read-only); reports stay on the device, privacy mode hides file names."
 
 [vi-vn]
 name = "Storage & Backup Health Check"
 auth = "HomeNAS Tools"
-descript = "Read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
-release_note = "1.0.1: remediation per review comments - public privacy policy, in-app data clearing, uninstall clean-up, service start-up hardening, beta flag removed."
+descript = "Manual, read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
+release_note = "1.0.2: remediation per review comments - service start-up fixed (dedicated user created at install, Restart parameter removed), description aligned with actual features, permissions minimised."
 important = "Scans only user-authorized shared folders (read-only); reports stay on the device, privacy mode hides file names."
 
 [id-id]
 name = "Storage & Backup Health Check"
 auth = "HomeNAS Tools"
-descript = "Read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
-release_note = "1.0.1: remediation per review comments - public privacy policy, in-app data clearing, uninstall clean-up, service start-up hardening, beta flag removed."
+descript = "Manual, read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
+release_note = "1.0.2: remediation per review comments - service start-up fixed (dedicated user created at install, Restart parameter removed), description aligned with actual features, permissions minimised."
 important = "Scans only user-authorized shared folders (read-only); reports stay on the device, privacy mode hides file names."
 
 [ar-sa]
 name = "Storage & Backup Health Check"
 auth = "HomeNAS Tools"
-descript = "Read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
-release_note = "1.0.1: remediation per review comments - public privacy policy, in-app data clearing, uninstall clean-up, service start-up hardening, beta flag removed."
+descript = "Manual, read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
+release_note = "1.0.2: remediation per review comments - service start-up fixed (dedicated user created at install, Restart parameter removed), description aligned with actual features, permissions minimised."
 important = "Scans only user-authorized shared folders (read-only); reports stay on the device, privacy mode hides file names."
 
 [he-il]
 name = "Storage & Backup Health Check"
 auth = "HomeNAS Tools"
-descript = "Read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
-release_note = "1.0.1: remediation per review comments - public privacy policy, in-app data clearing, uninstall clean-up, service start-up hardening, beta flag removed."
+descript = "Manual, read-only scan of authorized shared folders with a local health report: space usage ranking, large and old files, cross-folder duplicate reclaim list, backup freshness and capacity anomaly alerts. Fully local, no telemetry, never deletes or moves files."
+release_note = "1.0.2: remediation per review comments - service start-up fixed (dedicated user created at install, Restart parameter removed), description aligned with actual features, permissions minimised."
 important = "Scans only user-authorized shared folders (read-only); reports stay on the device, privacy mode hides file names."

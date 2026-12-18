@@ -10,36 +10,30 @@ Type=simple
 User=nashealthcheck
 Group=nashealthcheck
 WorkingDirectory=/usr/local/nashealthcheck
-ExecStartPre=-/bin/rm -f /var/api/nashealthcheck.sock
+# Ensure the platform socket directory exists and is bindable by the
+# app user, and clear any stale socket. Runs as root (+) before the
+# service drops to the dedicated user. If the platform already
+# created /var/api, its permissions are left untouched.
+ExecStartPre=+/bin/sh -c '[ -d /var/api ] || { mkdir -p /var/api && chmod 1777 /var/api; }; rm -f /var/api/nashealthcheck.sock'
 ExecStart=/usr/local/nashealthcheck/bin/nashealthcheck
 EnvironmentFile=/usr/local/nashealthcheck/nashealthcheck.env
 TimeoutStartSec=30
 TimeoutStopSec=10
-Restart=on-failure
-RestartSec=3
+# No Restart parameter: start/stop is fully controlled by App Center
+# (review item S05).
 
-# Security hardening (official TOS 7 Deb template set). The backend
+# Security hardening per the TOS 7 review standards. The backend
 # only serves the platform proxy over the Unix socket
 # /var/api/nashealthcheck.sock and makes no outbound requests.
+# ProtectSystem=full (not strict): /var stays writable so the
+# socket can be created even if /var/api is recreated at boot;
+# /usr, /boot and /etc are read-only except the app data/logs dirs.
 NoNewPrivileges=true
-ProtectSystem=strict
+PrivateTmp=true
+ProtectSystem=full
 ProtectHome=true
 PrivateDevices=true
-ProtectKernelTunables=true
-ProtectKernelModules=true
-ProtectControlGroups=true
-RestrictRealtime=true
-MemoryDenyWriteExecute=true
-LockPersonality=true
-RestrictSUIDSGID=true
-RemoveIPC=true
-SystemCallArchitectures=native
-
-# Read-write paths
-ReadWritePaths=/usr/local/nashealthcheck/data /usr/local/nashealthcheck/logs /var/api
-
-# Resource limits
-LimitNOFILE=65536
+ReadWritePaths=/usr/local/nashealthcheck/data /usr/local/nashealthcheck/logs
 
 [Install]
 WantedBy=multi-user.target
